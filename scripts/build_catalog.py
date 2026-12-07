@@ -62,7 +62,7 @@ NUMBER_FIELDS = {
     "weight", "width", "greyWeight", "greyWidth", "foreignPrice",
     "domesticPrice", "textureIndex", "duplicateIndex",
 }
-BOOL_FIELDS = {"hasStock"}
+BOOL_FIELDS = {"hasStock", "isColorSample", "isStyleSample"}
 
 COLUMN_ALIASES = {
     "uid": ["唯一标识", "uid"],
@@ -108,6 +108,8 @@ COLUMN_ALIASES = {
     "patternCode": ["花型编号", "花型号", "patterncode"],
     "stockStatus": ["现货状态", "现货说明", "stockstatus"],
     "hasStock": ["有现货", "有现货/备货", "有现货 / 备货", "备货", "hasstock"],
+    "isColorSample": ["是否颜色标样", "颜色标样", "是否有颜色标样", "色标样", "iscolorsample", "color_sample"],
+    "isStyleSample": ["是否风格标样", "风格标样", "是否有风格标样", "风格样", "isstylesample", "style_sample"],
     "imageFilename": ["图片文件名", "产品图片", "图片", "imagefilename"],
     "textureIndex": ["纹理序号", "textureindex"],
 }
@@ -158,6 +160,7 @@ def clean_bool(value: Any) -> bool:
         return value
     return str(value or "").strip().lower() in {
         "1", "true", "yes", "y", "是", "有", "现货", "有现货", "备货", "有备货",
+        "√", "✓", "✔", "☑", "checked", "是颜色标样", "是风格标样",
     }
 
 

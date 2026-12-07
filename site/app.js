@@ -274,6 +274,10 @@
         <div class="card-body">
           <div class="card-meta"><span>${escapeHtml(product.code)}</span><span>${escapeHtml(product.tier)}</span></div>
           <h3>${escapeHtml(title)}</h3>
+          <div class="sample-indicators" aria-label="产品标样信息">
+            <label class="sample-flag"><input type="checkbox" disabled aria-label="是否颜色标样" ${product.isColorSample ? "checked" : ""}><span>颜色标样</span></label>
+            <label class="sample-flag"><input type="checkbox" disabled aria-label="是否风格标样" ${product.isStyleSample ? "checked" : ""}><span>风格标样</span></label>
+          </div>
           <p class="card-subtitle" title="${escapeAttr(subtitle)}">${escapeHtml(subtitle)}</p>
           <div class="card-specs">
             <div><span>克重</span><strong>${formatSpec(product.weight, "g/㎡")}</strong></div>
