@@ -309,11 +309,12 @@
       const imageAlt = `${product.code} 产品实拍图`;
       if (detail) {
         return `<button class="detail-image-button" type="button" data-open-image-viewer data-image-src="${escapeAttr(product.image)}" data-image-alt="${escapeAttr(imageAlt)}" aria-label="点击查看 ${escapeAttr(product.code)} 产品大图">
-          <img src="${escapeAttr(product.image)}" alt="${escapeAttr(imageAlt)}" loading="lazy">
+          <img src="${escapeAttr(product.image)}" alt="${escapeAttr(imageAlt)}" loading="lazy" decoding="async">
           <span class="detail-image-hint" aria-hidden="true">⌕ 点击查看大图</span>
         </button>`;
       }
-      return `<img src="${escapeAttr(product.image)}" alt="${escapeAttr(imageAlt)}" loading="lazy">`;
+      const listSrc = product.thumb || product.image;
+      return `<img src="${escapeAttr(listSrc)}" alt="${escapeAttr(imageAlt)}" loading="lazy" decoding="async">`;
     }
     const hue = (product.textureIndex * 29 + 18) % 360;
     return `<div class="texture" data-pattern="${product.textureIndex}" style="--hue:${hue}"></div>`;

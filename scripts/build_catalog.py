@@ -33,6 +33,12 @@ try:
 except ImportError as exc:  # pragma: no cover
     raise SystemExit("缺少 openpyxl，请运行：pip install -r scripts/requirements.txt") from exc
 
+try:
+    from PIL import Image, ImageOps
+except ImportError:
+    Image = None
+    ImageOps = None
+
 ROOT = Path(__file__).resolve().parents[1]
 SITE_SRC = ROOT / "site"
 IMPORT_DIR = ROOT / "import"
@@ -45,6 +51,9 @@ SERIES_STATUS_FILE = IMPORT_DIR / "series-status.csv"
 IMAGES_DIR = IMPORT_DIR / "images"
 IMAGES_ZIP = IMPORT_DIR / "images.zip"
 PRODUCT_IMAGE_OUTPUT = OUTPUT_DIR / "assets" / "products"
+PRODUCT_THUMB_OUTPUT = PRODUCT_IMAGE_OUTPUT / "thumbs"
+THUMB_MAX_SIZE = (600, 600)
+THUMB_QUALITY = 75
 ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
 
@@ -327,8 +336,25 @@ def match_image_code(path: Path, known_codes: list[str]) -> str:
     return image_code_from_name(path)
 
 
+def generate_thumbnail(source: Path, destination: Path) -> bool:
+    if Image is None or ImageOps is None:
+        return False
+    try:
+        with Image.open(source) as img:
+            img = ImageOps.exif_transpose(img)
+            if img.mode not in ("RGB", "RGBA"):
+                img = img.convert("RGB")
+            img.thumbnail(THUMB_MAX_SIZE, Image.Resampling.LANCZOS)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            img.save(destination, "WEBP", quality=THUMB_QUALITY, method=4)
+        return True
+    except Exception:
+        return False
+
+
 def resolve_images(products: list[dict[str, Any]], errors: list[dict[str, str]]) -> None:
     PRODUCT_IMAGE_OUTPUT.mkdir(parents=True, exist_ok=True)
+    PRODUCT_THUMB_OUTPUT.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="haihong-images-") as temp:
         temp_dir = Path(temp)
         candidates = iter_image_candidates(temp_dir, errors)
@@ -349,6 +375,7 @@ def resolve_images(products: list[dict[str, Any]], errors: list[dict[str, str]])
 
         existing_assets = SITE_SRC / "assets"
         copied_paths: dict[Path, str] = {}
+        thumb_paths: dict[Path, str] = {}
         matched_files: set[Path] = set()
         for product in products:
             code = str(product.get("code") or "").strip()
@@ -376,11 +403,17 @@ def resolve_images(products: list[dict[str, Any]], errors: list[dict[str, str]])
                     destination = PRODUCT_IMAGE_OUTPUT / destination_name
                     shutil.copy2(selected, destination)
                     copied_paths[selected] = f"assets/products/{destination_name}"
+                    thumb_name = f"{safe_slug(code)}.webp"
+                    thumb_dest = PRODUCT_THUMB_OUTPUT / thumb_name
+                    if generate_thumbnail(selected, thumb_dest):
+                        thumb_paths[selected] = f"assets/products/thumbs/{thumb_name}"
                 product["image"] = copied_paths[selected]
+                product["thumb"] = thumb_paths.get(selected)
                 product["imageIsReal"] = True
                 matched_files.add(selected)
             else:
                 product["image"] = None
+                product["thumb"] = None
                 product["imageIsReal"] = False
 
         known_codes = {str(product.get("code") or "").lower() for product in products}
