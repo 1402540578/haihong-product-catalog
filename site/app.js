@@ -384,7 +384,7 @@
   function openProduct(uid, updateHash = true) {
     const product = productMap.get(uid);
     if (!product) return;
-    lastFocusedElement = document.activeElement;
+    if (els.productModal.hidden) lastFocusedElement = document.activeElement;
     els.productModalContent.innerHTML = renderProductDetail(product);
     els.productModal.hidden = false;
     document.body.classList.add("modal-open");
@@ -675,7 +675,7 @@
     if (price == null) return false;
     const [min, max] = range.split("-").map(Number);
     if (range === "0-1") return price <= 1;
-    if (range === "2.5-999") return price >= 2.5;
+    if (range === "2.5-999") return price > 2.5;
     return price > min && price <= max;
   }
 
