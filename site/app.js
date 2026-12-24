@@ -247,14 +247,14 @@
 
   function renderProducts() {
     const visibleProducts = filteredProducts.slice(0, state.visible);
-    els.productGrid.innerHTML = visibleProducts.map(renderProductCard).join("");
+    els.productGrid.innerHTML = visibleProducts.map((product, index) => renderProductCard(product, index < 8)).join("");
     els.resultSummary.textContent = `共找到 ${formatNumber(filteredProducts.length)} 款产品，当前显示 ${formatNumber(visibleProducts.length)} 款`;
     els.emptyState.hidden = filteredProducts.length !== 0;
     els.loadMoreButton.hidden = visibleProducts.length >= filteredProducts.length || filteredProducts.length === 0;
     updateCompareUI();
   }
 
-  function renderProductCard(product) {
+  function renderProductCard(product, eager = false) {
     const isFavorite = state.favorites.has(product.uid);
     const isCompared = state.compare.has(product.uid);
     const title = product.salesNameCn && product.salesNameCn !== "/" ? product.salesNameCn : product.name;
@@ -262,7 +262,7 @@
     return `
       <article class="product-card" data-uid="${escapeAttr(product.uid)}">
         <div class="card-media" data-open-product="${escapeAttr(product.uid)}" tabindex="0" role="button" aria-label="查看 ${escapeAttr(title)} 详情">
-          ${renderMedia(product)}
+          ${renderMedia(product, false, eager)}
           <div class="media-badges">
             <span class="badge">${escapeHtml(product.category)}</span>
             ${product.hasStock ? '<span class="badge stock">有现货</span>' : ''}
@@ -304,17 +304,18 @@
     `;
   }
 
-  function renderMedia(product, detail = false) {
+  function renderMedia(product, detail = false, eager = false) {
     if (product.image) {
       const imageAlt = `${product.code} 产品实拍图`;
       if (detail) {
         return `<button class="detail-image-button" type="button" data-open-image-viewer data-image-src="${escapeAttr(product.image)}" data-image-alt="${escapeAttr(imageAlt)}" aria-label="点击查看 ${escapeAttr(product.code)} 产品大图">
-          <img src="${escapeAttr(product.image)}" alt="${escapeAttr(imageAlt)}" loading="lazy" decoding="async">
+          <img src="${escapeAttr(product.image)}" alt="${escapeAttr(imageAlt)}" loading="eager" decoding="async" fetchpriority="high">
           <span class="detail-image-hint" aria-hidden="true">⌕ 点击查看大图</span>
         </button>`;
       }
       const listSrc = product.thumb || product.image;
-      return `<img src="${escapeAttr(listSrc)}" alt="${escapeAttr(imageAlt)}" loading="lazy" decoding="async">`;
+      const priorityAttr = eager ? 'fetchpriority="high"' : '';
+      return `<img src="${escapeAttr(listSrc)}" alt="${escapeAttr(imageAlt)}" loading="eager" ${priorityAttr} decoding="async">`;
     }
     const hue = (product.textureIndex * 29 + 18) % 360;
     return `<div class="texture" data-pattern="${product.textureIndex}" style="--hue:${hue}"></div>`;
