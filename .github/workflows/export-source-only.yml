@@ -1,5 +1,5 @@
 
-name: 导出海宏产品目录纯程序迁移包
+name: 导出海宏产品目录完整迁移包
 
 on:
   workflow_dispatch:
@@ -15,12 +15,17 @@ jobs:
       - name: 获取项目源码
         uses: actions/checkout@v4
 
-      - name: 整理纯程序文件
+      - name: 整理迁移文件
         run: |
-          mkdir -p export
+          mkdir -p export/import
 
-          cp -a site scripts .github export/
+          # 网站程序及配置
+          cp -a site scripts .github reports export/
 
+          # 仅复制产品Excel，不复制产品图片
+          cp import/products.xlsx export/import/
+
+          # 项目说明文件
           cp README.md \
             GitHub_Pages发布说明.md \
             更新说明.txt \
@@ -28,10 +33,10 @@ jobs:
             本地预览.sh \
             export/
 
-      - name: 生成可下载迁移包
+      - name: 生成迁移包
         uses: actions/upload-artifact@v4
         with:
-          name: 海宏产品目录_纯程序迁移包
+          name: 海宏产品目录_完整迁移包
           path: export/
           if-no-files-found: error
           retention-days: 30
